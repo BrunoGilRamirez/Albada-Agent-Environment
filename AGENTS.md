@@ -17,6 +17,27 @@ Albada's `.opencode` directory.
 - Preserve working configurations with Git tags before experimental changes.
 - Do not make Albada depend on OpenCode or any specific model to build or test.
 
+## Albada Repository Workflow
+
+When an agent is working in an Albada checkout, it must also read and follow
+the checkout's public `AGENTS.md` and the repository policies in
+`docs/versioning.md`, `docs/branching.md`, and `docs/releasing.md`.
+
+- Use short-lived `feature/*`, `fix/*`, or `docs/*` branches for coherent work
+  and Pull Requests into `main`, unless a small documentation change is
+  explicitly handled directly on `main`.
+- A push or merge is not a release. Do not create a release merely because a
+  commit reached `main`.
+- Select application versions according to the Albada SemVer policy and keep
+  `package.json`, `src-tauri/tauri.conf.json`, and matching release notes
+  synchronized when a version changes.
+- Create an annotated `vMAJOR.MINOR.PATCH` tag only for an explicitly approved
+  release. Never reuse, move, force-update, or delete a tag attached to a
+  published release.
+- Do not publish or modify a GitHub Release, create a public tag, or trigger a
+  distribution workflow without explicit user authorization. Prepare changes
+  and commands for review when publication has not been requested.
+
 ## Review checklist
 
 - Is the change free of private content and secrets?
