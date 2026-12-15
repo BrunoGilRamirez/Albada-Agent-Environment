@@ -38,6 +38,13 @@ the checkout's public `AGENTS.md` and the repository policies in
   distribution workflow without explicit user authorization. Prepare changes
   and commands for review when publication has not been requested.
 
+## Phased plans
+
+For a version roadmap, feature plan or change to an existing phase, load
+the `phased-planning` skill. Agents without skill discovery can read
+[`skills/phased-planning/SKILL.md`](skills/phased-planning/SKILL.md) from
+this directory and follow its reference.
+
 ## Review checklist
 
 - Is the change free of private content and secrets?

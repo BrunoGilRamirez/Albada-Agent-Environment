@@ -190,44 +190,45 @@ this does not change the separate L1 route for settled routine docs/config edits
 | --- | --- | --- | --- |
 | Supervisor (primary) | `principal-free` | `opencode/deepseek-v4.1-flash-free` | DeepSeek V4.1 Flash Free — Zero-Retention privacy. Free supervisor for quota-exhausted sessions. |
 | L1 whole-task fallback | `l1-execute-free` | `opencode/hy4-flash-free` | Hy4 Flash Free — Zero-Retention privacy. Best free fit here for general implementation while the task remains bounded and one-pass. |
-| L1 atomic child implementation | `l1-micro-execute-free` | `opencode/beam-free` | Beam Free — no training use, but 30-day retention. Restricted to tiny, exact code-only edits with no personal or confidential data. |
+| L1 atomic child implementation | `l1-micro-execute-free` | `opencode/hy4-flash-free` | Hy4 Flash Free — zero-retention and no training use. Restricted to tiny, exact code-only edits. |
 | L2 domain / persistence | `l2-domain-free` | `opencode/deepseek-v4.1-flash-free` | DeepSeek V4.1 Flash Free — Zero-Retention privacy. Best free fit for Rust, SQL, invariants, and debugging where reasoning quality matters more than latency. |
 | L3 architecture (restricted) | `l3-arch-free` | `opencode/deepseek-v4.1-flash-free` | DeepSeek V4.1 Flash Free — Zero-Retention privacy. Best free fit for architecture and privacy decisions where reasoning quality matters most. |
 
 Backup order per role (first available wins). Only Zero-Retention models
-and the explicitly-authorized supervisor exception are listed. Models with
+are listed. Models with
 training-use or trial-logging privacy policies (nemotron, mimo, big-pickle,
 ling) are excluded per 2026-10-05 Zen Privacy review.
 
 - `principal-free`: `opencode/deepseek-v4.1-flash-free` (primary) -> `opencode/hy4-flash-free`
 - `l1-execute-free`: `opencode/hy4-flash-free` (primary) -> `opencode/deepseek-v4.1-flash-free`
-- `l1-micro-execute-free`: `opencode/beam-free` (primary) -> `opencode/hy4-flash-free`
+- `l1-micro-execute-free`: `opencode/hy4-flash-free` (primary) -> `opencode/deepseek-v4.1-flash-free`
 - `l2-domain-free`: `opencode/deepseek-v4.1-flash-free` (primary) -> `opencode/hy4-flash-free`
 - `l3-arch-free`: `opencode/deepseek-v4.1-flash-free` (primary) -> `opencode/hy4-flash-free`
 
 Verification note (2026-11-23): the free IDs were re-checked against the live
 catalog (`https://opencode.ai/inference/v1/models` and `opencode models`).
 `glm-5.3-flash-free`, `minimax-m3.1-flash-free`, and
-`longcat-2.5-preview-free` are no longer in the catalog. The remaining
-zero-retention free models are `deepseek-v4.1-flash-free` and
-`hy4-flash-free`; those two are the only free assignments. `beam-free` is
-limited to the micro-L1 role because OpenCode documents 30-day retention for
-safety, despite no training use. The paid `glm-5.3-flash` exists but is not a
-free route. Considered and rejected for other roles:
+`longcat-2.5-preview-free` are no longer in the catalog. At that check,
+`deepseek-v4.1-flash-free` and `hy4-flash-free` were the only Zero-Retention
+free models selected. The paid `glm-5.3-flash` exists but is not a free route.
+Considered and rejected for other roles:
 `opencode/ling-3.0-flash-fin-free`
 (finance-specialized), `opencode/jev-1.13-free` (decision-only model, not a
 coding agent), `opencode/mimo-v2.5-free` (in Zen docs but absent from local
 `/models` output — unverified).
 
-**Privacy verification (2026-11-23):** the OpenCode Console privacy page
-documents DeepSeek V4.1 Flash Free and Hy4 Flash Free as zero-retention/
-no-training-use models. GLM 5.3 Flash Free, MiniMax M3.1 Flash Free, and
-LongCat 2.5 Preview Free have been removed from the catalog. Beam Free does
-not use prompts for training but retains them for 30 days, so it is not
-assigned to repository-facing roles. Source: [OpenCode Console privacy](https://opencode.ai/v2/docs/console/models/#privacy).
+**Verification (2026-12-07):** OpenCode's current Console model catalog lists
+`deepseek-v4.1-flash-free` and `hy4-flash-free` as free models and documents
+both as zero-retention with no training use. `beam-free` is absent from the
+current catalog, so `l1-micro-execute-free` now uses Hy4 Flash Free. The
+catalog also lists other free models, but their privacy or coding-agent fit is
+not established here, so they are not assigned. Sources: [OpenCode Console
+models and privacy](https://opencode.ai/docs/console/models/) and [model list
+API](https://opencode.ai/docs/console/api/models/). `/models` availability can
+still vary by provider connection and project configuration.
 
 Quota-exhausted sessions are supervised by `principal-free`
-(`.opencode/agent/principal-free.md`), whose `permission.task` admits only
+(`.opencode/agents/principal-free.md`), whose `permission.task` admits only
 the free-tier subagents (`l1-execute-free`, `l2-domain-free`,
 `l3-arch-free`) plus `explore` and `general`. The free fallback agents carry
 matching deny-first allowlists so no free role can launch a paid Go agent:
@@ -240,9 +241,9 @@ free-tier usage.
 
 ## Registered Agents
 
-The tiers below are registered as named subagents in `.opencode/agent/`, so the
+The tiers below are registered as named subagents in `.opencode/agents/`, so the
 orchestrating agent can invoke them directly with the Task tool. OpenCode also
-supports Markdown agent files as configuration: files under `.opencode/agent/`
+supports Markdown agent files as configuration: files under `.opencode/agents/`
 are auto-discovered, so these agents do not need redundant entries under
 `opencode.json`'s `agents` block. This project keeps role prompts and most role
 permissions in those files; `opencode.json` sets `default_agent` and
@@ -250,15 +251,15 @@ permissions in those files; `opencode.json` sets `default_agent` and
 
 | Agent file | Model | Use for |
 | --- | --- | --- |
-| `.opencode/agent/l3-arch.md` | `opencode-go/gpt-5.6-luna` | Architecture, domain decisions, privacy review, migration strategy |
-| `.opencode/agent/l2-domain.md` | `opencode-go/gpt-6-luna` | Rust domain logic, SQL migrations, repositories, deep debugging, import/export |
-| `.opencode/agent/l1-execute.md` | `opencode-go/qwen3.8-flash` | **Default paid L1** for sustained, cross-cutting, multi-concern, or likely iterative UI/CRUD/tests/configuration/documentation work; may use its micro child for atomic code-only slices |
-| `.opencode/agent/fb-kimi.md` | `opencode-go/kimi-k2.7-code` | **Fallback only:** implementation-heavy tool-driven work after L1 is insufficient |
-| `.opencode/agent/l1-execute-free.md` | `opencode/hy4-flash-free` (backup order above) | Conservative free whole-task route for very small, exact, one-pass code-only or docs/config tasks; on failure, paid L1 takes over when available |
-| `.opencode/agent/l1-micro-execute-free.md` | `opencode/beam-free` (backup order above) | **L1 child only:** short, atomic code-only edits; one task at a time; no shell, search, external paths, or private data |
-| `.opencode/agent/l2-domain-free.md` | `opencode/deepseek-v4.1-flash-free` (backup order above) | Conservative L2 fallback when Go quota is unavailable; failures escalate to paid L2, never to L1 for domain/persistence repair |
-| `.opencode/agent/l3-arch-free.md` | `opencode/deepseek-v4.1-flash-free` (backup order above) | **Restricted:** free-tier architecture decisions — only in `principal-free` sessions or with explicit user authorization |
-| `.opencode/agent/principal-free.md` | `opencode/deepseek-v4.1-flash-free` (backup order above) | **Primary** free-tier supervisor for quota-exhausted sessions; delegates only to free-tier subagents |
+| `.opencode/agents/l3-arch.md` | `opencode-go/gpt-5.6-luna` | Architecture, domain decisions, privacy review, migration strategy |
+| `.opencode/agents/l2-domain.md` | `opencode-go/gpt-6-luna` | Rust domain logic, SQL migrations, repositories, deep debugging, import/export |
+| `.opencode/agents/l1-execute.md` | `opencode-go/qwen3.8-flash` | **Default paid L1** for sustained, cross-cutting, multi-concern, or likely iterative UI/CRUD/tests/configuration/documentation work; may use its micro child for atomic code-only slices |
+| `.opencode/agents/fb-kimi.md` | `opencode-go/kimi-k2.7-code` | **Fallback only:** implementation-heavy tool-driven work after L1 is insufficient |
+| `.opencode/agents/l1-execute-free.md` | `opencode/hy4-flash-free` (backup order above) | Conservative free whole-task route for very small, exact, one-pass code-only or docs/config tasks; on failure, paid L1 takes over when available |
+| `.opencode/agents/l1-micro-execute-free.md` | `opencode/hy4-flash-free` (backup order above) | **L1 child only:** short, atomic code-only edits; one task at a time; no shell, search, external paths, or private data |
+| `.opencode/agents/l2-domain-free.md` | `opencode/deepseek-v4.1-flash-free` (backup order above) | Conservative L2 fallback when Go quota is unavailable; failures escalate to paid L2, never to L1 for domain/persistence repair |
+| `.opencode/agents/l3-arch-free.md` | `opencode/deepseek-v4.1-flash-free` (backup order above) | **Restricted:** free-tier architecture decisions — only in `principal-free` sessions or with explicit user authorization |
+| `.opencode/agents/principal-free.md` | `opencode/deepseek-v4.1-flash-free` (backup order above) | **Primary** free-tier supervisor for quota-exhausted sessions; delegates only to free-tier subagents |
 
 > **L2 model mapping resolution (2026-10-07):** the registered `l2-domain` role
 > uses `opencode-go/gpt-6-luna`, matching its phase assignments and the
@@ -267,7 +268,7 @@ permissions in those files; `opencode.json` sets `default_agent` and
 
 ## Default supervisor
 
-`.opencode/agent/principal.md` registers the **principal** agent (primary mode,
+`.opencode/agents/principal.md` registers the **principal** agent (primary mode,
 `opencode-go/gpt-6-luna`). `opencode.json` sets `default_agent: "principal"`,
 so every session starts with the supervisor that delegates to the L1/L2/L3
 subagents above and reviews their work. `permission.task` limits the principal to
@@ -289,7 +290,7 @@ this key and the `agents` block use the current V2 schema: the top-level
 `subagent_depth` and the singular `agent` keys are marked deprecated in the
 schema and are no longer used.
 
-For quota-exhausted sessions, `.opencode/agent/principal-free.md` registers a
+For quota-exhausted sessions, `.opencode/agents/principal-free.md` registers a
 free-tier primary supervisor (DeepSeek V4.1 Flash Free — `opencode/deepseek-v4.1-flash-free`; fallback: `opencode/hy4-flash-free`) whose `permission.task`
 admits only `l3-arch-free`, `l2-domain-free`, `l1-execute-free`, `explore`,
 and `general`. Switch to it explicitly when Go quota is exhausted and hand

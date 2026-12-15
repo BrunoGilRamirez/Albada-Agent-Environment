@@ -14,7 +14,7 @@ tests, and review process—not by this repository.
 
 ## Contents
 
-- `agent/`: role-specific agent definitions, discovered as `.opencode/agent/`
+- `agents/`: role-specific agent definitions, discovered as `.opencode/agents/`
   when this repository is cloned into Albada.
 - `skills/`: pinned skills discovered as `.opencode/skills/`.
 - `opencode.json`: OpenCode project configuration.
@@ -35,7 +35,7 @@ git clone https://github.com/BrunoGilRamirez/Albada-Agent-Environment "$albada\.
 
 Start OpenCode from the Albada directory. OpenCode loads the project
 configuration from `.opencode/opencode.json`, discovers agents from
-`.opencode/agent/`, and discovers skills from `.opencode/skills/`. The nested
+`.opencode/agents/`, and discovers skills from `.opencode/skills/`. The nested
 repository is ignored by Albada's Git repository, so it remains an independent
 working repository. To update it later, run:
 
